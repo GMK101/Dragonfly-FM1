@@ -1,5 +1,5 @@
-# The build requires a URL. Replace this reserved address if publishing.
-# url: https://dragonfly.invalid/words/
+# Published pronunciation tables are content-addressed. Keep older files for installed firmware.
+# url: https://raw.githubusercontent.com/GMK101/Dragonfly-FM1/main/src/
 DRAGONFLY	Dragonfly
 by GMK	by G M K
 LIVE	live controls

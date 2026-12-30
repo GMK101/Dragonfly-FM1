@@ -1,8 +1,8 @@
 name = "dragonfly"
 title = "Dragonfly - by GMK"
 author = "GMK"
-# Local development identity. Check for collisions before a public release.
-id_prefix = "FM-1_416"
+# fm1-base appends 00 for development or XXYYZZ for a release.
+id_prefix = "FM-1_41"
 usb_manufacturer = "GMK"
 usb_product = "Dragonfly"
 o2 = []
@@ -11,3 +11,7 @@ ble = false
 tagline = "A generative bass synthesizer for the FM-1"
 description = "Choose a key and scale, then shape a repeating or evolving sixteen-step bass line with live pattern and tone controls."
 tags = ["synth", "sequencer"]
+licence = "MPL-2.0"
+repo = "https://github.com/GMK101/Dragonfly-FM1"
+install = "https://github.com/GMK101/Dragonfly-FM1#installation"
+screenshot = "lcd/lcd-live.png"
