@@ -2,6 +2,10 @@
 
 A monophonic synth and generative 16-step sequencer for the **M-VAVE FM-1**. Build techno and tech house bass lines in a chosen key and scale. Swap the sound while the pattern plays, or keep the sound and change the groove.
 
+**[Dragonfly FM-1 Player’s Manual](docs/Dragonfly-FM1-Manual.pdf)** · [Download the interactive PDF](https://github.com/GMK101/Dragonfly-FM1/raw/refs/heads/main/docs/Dragonfly-FM1-Manual.pdf)
+
+Open the downloaded PDF to use the clickable panel map on page 3. Page 19 shows what each knob does in all five modes.
+
 ![Live controls showing the density and rhythm](lcd/lcd-live.png) ![Sequencer showing a scale-aware piano roll](lcd/lcd-seq.png)
 
 **Try it offline.** Download the repository with **Code → Download ZIP**, extract it and open [Dragonfly.html](Dragonfly.html) in a desktop browser. Press **Play**. Try Deep House Bass with Night Shift at 126 BPM. Change Density to add or remove notes. Turn up Evolve to introduce variation on later passes.
