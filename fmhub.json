@@ -11,5 +11,6 @@
   "image": "lcd/lcd-live.png",
   "color": "#70F1C2",
   "cheat": "https://github.com/GMK101/Dragonfly-FM1/raw/refs/heads/main/docs/Dragonfly-FM1-Manual.pdf",
-  "sounds": "none"
+  "sounds": "none",
+  "verify": "hub-d6ca681a"
 }
