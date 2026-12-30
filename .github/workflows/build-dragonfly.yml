@@ -1,0 +1,38 @@
+name: Build Dragonfly FM-1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    name: Build and test Dragonfly
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Download Dragonfly source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential git curl ca-certificates \
+            tar xz-utils libfribidi0
+
+      - name: Build and test firmware
+        run: |
+          python3 -u build-dragonfly.py
+
+      - name: Verify firmware
+        run: |
+          cd Dragonfly-builds/*
+          test -s dragonfly.fwsc
+          sha256sum -c dragonfly.fwsc.sha256
+          ls -lh dragonfly.fwsc
+          echo "DRAGONFLY BUILD SUCCESSFUL"
