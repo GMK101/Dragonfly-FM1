@@ -54,16 +54,6 @@ Press **SEQ** to edit the same pattern as a piano roll while it plays. Press **G
 
 The C display is in `src/display.h`. It sends the LCD a maximum band of 240 x 122 pixels. During steady playback, a step change alone repaints only a 240 x 7 marker. A density adjustment alone redraws the 80 x 54 number and the rhythm strip. The five PNGs in `lcd/` are host renders made with the pinned platform graphics code and its Barlow fonts. Hardware brightness, contrast, performance and readability in stage lighting still need checking on a physical FM-1.
 
-## Earlier browser studies
-
-**FM-1 screens** shows or hides three live 240 x 240 studies in the browser. All three follow the same instrument. Play the pattern and move Density to compare them. The studies open automatically on wide screens. Changing views leaves the sequence untouched.
-
-- **Wingbeat** groups the 16 steps into four dragonfly wings. Read clockwise from the upper left, moving from the body to the tip of each wing. Mint shows an enabled step, lime an accent and orange the playhead.
-- **Piano roll** gives pitch the most space. Blue notes sit on the scale grid, mint notes carry accents and the orange marker tracks position.
-- **Live controls** enlarges Density. The four groups of bars below the sound and pattern names show the rhythm, with taller bars for accents.
-
-Density is the generator setting. A shorter loop, per-step edits and probability affect the number of notes you hear. The original browser studies in `web/lcd.js` remain available for comparison. The C simulator shows the current FM-1 interface.
-
 ## Independent application and dependencies
 
 [Felucca 1.8.6](https://github.com/hugelton/Felucca) serves as a design reference only. To compare behaviours, try its [browser demo](https://hugelton.github.io/Felucca/webapp/try/) and hold SEQ to explore RANDOM and COOK. Its [sequencer](https://github.com/hugelton/Felucca/wiki/Features) illustrates how scale randomisation and small pattern changes work on the same panel.
