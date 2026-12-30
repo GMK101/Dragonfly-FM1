@@ -2,7 +2,7 @@
 
 A monophonic synth and generative 16-step sequencer for the **M-VAVE FM-1**. Build techno and tech house bass lines in a chosen key and scale. Swap the sound while the pattern plays, or keep the sound and change the groove.
 
-**[Dragonfly FM-1 Player’s Manual](docs/Dragonfly-FM1-Manual.pdf)** · [Download the interactive PDF](https://github.com/GMK101/Dragonfly-FM1/raw/refs/heads/main/docs/Dragonfly-FM1-Manual.pdf)
+**[Firmware downloads](https://github.com/GMK101/Dragonfly-FM1/releases)** · [Installation and backup](#installation) · **[Dragonfly FM-1 Player’s Manual](docs/Dragonfly-FM1-Manual.pdf)** · [Download the interactive PDF](https://github.com/GMK101/Dragonfly-FM1/raw/refs/heads/main/docs/Dragonfly-FM1-Manual.pdf)
 
 Open the downloaded PDF to use the clickable panel map on page 3. Page 19 shows what each knob does in all five modes.
 
@@ -12,19 +12,36 @@ Open the downloaded PDF to use the clickable panel map on page 3. Page 19 shows 
 
 **On the FM-1.** Press PLAY/STOP. Turn PRESETS to choose one of 32 sounds and ALGORITHM to choose one of 32 patterns. Press GLO for the four live controls or SEQ to edit individual steps. Edits on the instrument last until power-off or a reload.
 
-**Development status.** This is a source release. The repository contains the C application, browser instrument, factory banks, tests and build tools. The FM-1 package ID is provisional and the screen reader URL is a placeholder. No firmware binary, device backup, SDK or flashing utility is included.
-
 [Panel reference](#fm-1-panel) · [Build for Ubuntu or WSL](#build-on-ubuntu-or-wsl) · [Mac setup](#mac-setup) · [Tests](#verification-and-next-steps) · [Dependencies](#independent-application-and-dependencies)
+
+## Installation
+
+**Back up your FM-1 before switching firmware.** Export your projects, sound banks and samples with your current firmware’s tools and keep a verified backup for this specific unit. Dragonfly cannot read other firmwares’ projects, banks or samples. It uses shared flash for system settings and may overwrite data. Reinstalling a firmware does not restore your work. Dragonfly’s own patch and pattern edits live in RAM and disappear when you power off.
+
+1. On the [Releases page](https://github.com/GMK101/Dragonfly-FM1/releases), download `dragonfly-1.0.0.fwsc` and compare its SHA-256 with the one in the release notes. In Windows PowerShell, run `Get-FileHash .\dragonfly-1.0.0.fwsc` in your download folder. On Linux, run `sha256sum dragonfly-1.0.0.fwsc`.
+2. Charge the **M-VAVE FM-1**, close other MIDI apps and connect it directly with a USB data cable. Start the FM-1 normally. Use an FM-1 updater that accepts a local `.fwsc` file. Select the FM-1 and the downloaded package. Check the model and filename before confirming. If the updater reports a mismatch, stop.
+3. Keep power and USB connected through both restarts. Wait for the updater to finish. The Live screen should appear. Press **PLAY/STOP**, then turn **PRESETS** to change the sound. The expected USB product is `Dragonfly` and the full v1.0.0 identity is `FM-1_41010000`.
+4. To switch back, use [The Firmware Hub](https://thefirmwarehub.com/) and choose **Back to official V15** under Official firmware. Restoring stock can overwrite all four sound banks. Restore your data separately from your backup.
+
+For an example of a compatible updater, the [fm1-base installer](https://github.com/tidelands/fm1-base/blob/7bc43d485ee4bc3e2735f05beab88d5e897e4940/tools/fm1_install.py) supports normal USB MIDI updates. On a computer with native MIDI access, a checkout of that platform and its Python dependencies, run `python3 tools/fm1_install.py --info` in the platform directory first. Check the device, then run `python3 tools/fm1_install.py /path/to/dragonfly-1.0.0.fwsc` and review the prompt. A WSL build alone does not provide access to USB MIDI.
+
+**If an update fails**, follow the [FM-1 rescue guide](https://thefirmwarehub.com/tools/rescue/) for what the device shows. A recovery flash via m-bootloader bypasses the normal update path. Do not interrupt a write to test recovery.
+
+**Hardware status.** A previous development build ran on an FM-1. The exact v1.0.0 package still needs real-device checks from stock V15 and another custom firmware, a normal update away from Dragonfly, USB identity and recovery. The Firmware Hub has not reviewed this release.
 
 ## Build on Ubuntu or WSL
 
-From a normal user account in x86-64 Ubuntu, run this command in the repository root. On Windows, open Ubuntu through WSL first.
+Use a normal user account in x86-64 Ubuntu. On Windows, open Ubuntu through WSL. From the repository root, build the versioned package with
 
 ```sh
-python3 build-dragonfly.py
+python3 build-dragonfly.py --release 1.0.0
 ```
 
-The launcher asks before installing missing Ubuntu packages. It builds in the Linux home directory, fetches pinned tools and verifies all three required AC79 SDK files. The build log, experimental package and checksum go in a new directory under `Dragonfly-builds/`. The script never connects to the instrument.
+The launcher asks before installing missing Ubuntu packages, fetches pinned tools, verifies three AC79 SDK files, runs the tests and checks the package identity and loader. A new directory under `Dragonfly-builds/` holds the firmware, SHA-256 file, build log, metadata, display capture and reader dictionary. The launcher never communicates with an instrument.
+
+For a development build, run `python3 build-dragonfly.py` without a version. This makes `dragonfly.fwsc` with ID `FM-1_4100`. The manual GitHub Actions workflow checks this development build. For releases, the platform appends two digits each for major, minor and patch to `FM-1_41`.
+
+When changing [reader labels](src/words.tsv), copy the generated `web/words/<id>.json` from the build output to `src/<id>.json` on the default branch. Keep the older files available for installed versions. The [Hub card](fmhub.json) is separate from the generated platform metadata in `firmware.json`.
 
 ## Browser preview
 
@@ -56,11 +73,11 @@ The C display is in `src/display.h`. It sends the LCD a maximum band of 240 x 12
 
 ## Independent application and dependencies
 
-[Felucca 1.8.6](https://github.com/hugelton/Felucca) serves as a design reference only. To compare behaviours, try its [browser demo](https://hugelton.github.io/Felucca/webapp/try/) and hold SEQ to explore RANDOM and COOK. Its [sequencer](https://github.com/hugelton/Felucca/wiki/Features) illustrates how scale randomisation and small pattern changes work on the same panel.
+The original Dragonfly application code is licensed under the [Mozilla Public License 2.0](LICENSE). The [third-party notices](THIRD_PARTY_NOTICES.txt) identify platform and board support revisions, SDK components and fonts with their licences. For the matching application source, download the source archive on the same [GitHub release](https://github.com/GMK101/Dragonfly-FM1/releases) as your package.
 
-Dragonfly is an independent application. The instrument, pattern logic, bank settings and interface are maintained here. The device build fetches [fm1-base](https://github.com/tidelands/fm1-base) as a separate dependency. That platform uses [felucca-bsp](https://github.com/hugelton/felucca-bsp) for low-level hardware support. The Felucca instrument application, its sounds, artwork and repository history are outside this project.
+The synth generates its audio in code. The 32 factory patches are parameter sets and the 32 patterns use generator settings and original note templates. The package carries no sound samples, recordings or imported preset banks.
 
-The main platform and board support packages identify their licences as MPL-2.0. Felucca's application is GPL-3.0-only. For any later reuse, record the upstream path, revision, licence, notices and local changes before including the code. Review platform and SDK distribution terms before any release. No licence has been selected for the Dragonfly application.
+[Felucca](https://github.com/hugelton/Felucca) served as a design reference. Dragonfly is an independent application. The instrument, pattern logic, bank settings and interface are maintained here. The device build fetches [fm1-base](https://github.com/tidelands/fm1-base) as a separate dependency. That platform uses [felucca-bsp](https://github.com/hugelton/felucca-bsp) for low-level hardware support. The Felucca instrument application, its sounds, artwork and repository history are outside this project.
 
 ## FM1 Open compatibility study
 
@@ -110,7 +127,7 @@ For the device build, install and start [Docker Desktop for Mac](https://docs.do
 sh mac-build.sh firmware
 ```
 
-This reruns the preview build first. If all upstream checks pass, the expected package is `src/build/dragonfly.fwsc`. The script has no install or flash step. The provisional package prefix FM-1_416 and the unpublished screen reader URL must be reviewed before release. Development builds can warn about missing publication metadata. The WSL build has passed. Physical performance of the expanded banks and the Mac setup are unverified.
+This reruns the preview build first. If all upstream checks pass, the expected package is `src/build/dragonfly.fwsc`. The script has no install or flash step. This Mac path makes a development build. For the versioned package, use the Ubuntu command above. The Mac build has not been verified on hardware.
 
 ## Verification and next steps
 

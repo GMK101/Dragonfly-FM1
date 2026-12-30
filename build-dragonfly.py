@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Run in Ubuntu with python3 build-dragonfly.py. Build only."""
+"""Build Dragonfly in Ubuntu. No device is accessed."""
+import argparse
 import datetime
 import hashlib
 import os
@@ -14,7 +15,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT
 PACKAGES = ("build-essential", "git", "curl", "ca-certificates", "tar", "xz-utils", "libfribidi0")
-OUTPUT = Path("src/build/dragonfly.fwsc")
+ID_PREFIX = "FM-1_41"
+SCREENSHOT = Path("lcd/lcd-live.png")
 # Three files from the AC79 SDK revision in fm1-base's tools/toolchain.lock.
 # Enforce the reference SHA-256s in tools/build.py before passing --sdk.
 SDK_REV = "d179b4484759423312073f5fbb232501aa491047"
@@ -30,20 +32,40 @@ import sys
 sys.path.insert(0, str(Path('.build/fm1-base/tools').resolve()))
 from fm1_install import load_package, LOADER_MARK
 product, image, digest = load_package(sys.argv[1], force=False)
-if product != 'FM-1_41600' or LOADER_MARK not in image:
-    raise SystemExit('Unexpected Dragonfly development package or missing update loader')
+if product != sys.argv[2]:
+    raise SystemExit(f'Unexpected Dragonfly package ID {product!r}, expected {sys.argv[2]!r}')
+if LOADER_MARK not in image:
+    raise SystemExit('Missing update loader')
 print('Checked package ID', product, 'and loader marker. SHA-256', digest.hex())
 """
 
 
+def release_version(value):
+    if not re.fullmatch(r"(?:0|[1-9][0-9]?)(?:\.(?:0|[1-9][0-9]?)){2}", value):
+        raise argparse.ArgumentTypeError("use X.Y.Z with each number between 0 and 99, e.g. 1.0.0")
+    return value
+
+
+def package_spec(release):
+    """Independently predict the pinned builder's filename and product ID."""
+    if release is None:
+        return "dragonfly.fwsc", ID_PREFIX + "00"
+    suffix = "".join(part.zfill(2) for part in release.split("."))
+    return f"dragonfly-{release}.fwsc", ID_PREFIX + suffix
+
+
 def prepare(source, work):
-    """Stage text sources only. Never copy an existing output or compiler."""
+    """Stage source files and the listing image. Never copy a compiler or build output."""
     for subdir in ("src", "tests", "tools", "web"):
         (work / subdir).mkdir()
         for item in (source / subdir).iterdir():
             if item.is_file() and item.suffix in (".js", ".html", ".c", ".h", ".py", ".tsv", ".toml"):
                 (work / subdir / item.name).write_bytes(item.read_bytes().replace(b"\r\n", b"\n"))
     shutil.copyfile(source / "banks.json", work / "banks.json")
+    # fm1-base resolves screenshots relative to its app directory, here src/.
+    shot = work / "src" / SCREENSHOT
+    shot.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source / SCREENSHOT, shot)
     script = (source / "mac-build.sh").read_bytes().replace(b"\r\n", b"\n")
     (work / "mac-build.sh").write_bytes(script)
     pin = re.search(rb"^pin=([0-9a-f]{40})$", script, re.M)
@@ -103,6 +125,19 @@ def stage_sdk(work, log):
     return sdk
 
 
+def save_metadata(app, out):
+    """Keep the exact generated metadata and screen-reader dictionary after cleanup."""
+    words = list((app / "web/words").glob("*.json"))
+    if len(words) != 1 or words[0].stem != hashlib.sha256(words[0].read_bytes()).hexdigest()[:10]:
+        raise RuntimeError("Missing or inconsistent screen-reader dictionary.")
+    for source, relative in ((app / "build/firmware.json", Path("firmware.json")),
+                             (app / SCREENSHOT, SCREENSHOT),
+                             (words[0], words[0].relative_to(app))):
+        target = out / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+
+
 def publish(package, out):
     """Keep an incomplete transfer out of the .fwsc file list."""
     if not package.is_file() or package.stat().st_size == 0:
@@ -118,9 +153,10 @@ def publish(package, out):
     return target
 
 
-def build(work, out, log):
+def build(work, out, log, release=None):
     pin = prepare(SOURCE, work)
-    log("Building Dragonfly - by GMK with fm1-base " + pin)
+    filename, product = package_spec(release)
+    log(f"Building Dragonfly - by GMK {release or 'DEV'} ({product}) with fm1-base {pin}")
     prerequisites(work, log)
     run(["sh", "mac-build.sh", "check"], work, log)
     # Cache the pinned toolchain on Linux. Firmware always builds in fresh src/build.
@@ -139,14 +175,23 @@ def build(work, out, log):
     run(["sh", "mac-build.sh", "preview"], work, log)
     log("Preparing the JieLi compiler and building the FM-1 package.")
     run(["sh", str(base / "tools/setup_toolchain.sh"), "--only", "jieli"], work, log)
-    run([str(base / ".venv/bin/python"), str(base / "tools/build.py"),
-         "src", "--sdk", str(sdk)], work, log)
+    python = str(base / ".venv/bin/python")
+    args = [python, str(base / "tools/build.py"), "src", "--sdk", str(sdk)]
+    if release:
+        args.extend(["--release", release])
+    run(args, work, log)
     log("Checking the file offline. The FM-1 is not accessed.")
-    run([str(base / ".venv/bin/python"), "-c", CHECK_PACKAGE, str(OUTPUT)], work, log)
-    return publish(work / OUTPUT, out)
+    package = work / "src/build" / filename
+    run([python, "-c", CHECK_PACKAGE, str(package), product], work, log)
+    save_metadata(work / "src", out)
+    return publish(package, out)
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release", metavar="X.Y.Z", type=release_version,
+                        help="build a versioned firmware release, e.g. 1.0.0 (default: development build)")
+    args = parser.parse_args()
     if platform.system() != "Linux" or platform.machine() != "x86_64":
         sys.exit("Run python3 build-dragonfly.py from the repository root in x86-64 Ubuntu or WSL.")
     if os.geteuid() == 0:
@@ -172,12 +217,13 @@ def main():
                 except BlockingIOError:
                     raise RuntimeError("A Dragonfly build is already running.")
                 with tempfile.TemporaryDirectory(dir=home, prefix="src-") as folder:
-                    artifact = build(Path(folder), out, log)
+                    artifact = build(Path(folder), out, log, args.release)
         except (OSError, RuntimeError, EOFError, KeyboardInterrupt) as error:
             log("BUILD STOPPED. " + (str(error) or "Interrupted."))
             log("Keep the FM-1 disconnected. See " + str(logfile))
             return 1
-        log("BUILD PASSED. Experimental firmware: " + str(artifact))
+        log("BUILD PASSED. Firmware: " + str(artifact))
+        log("Metadata, screenshot and screen-reader dictionary saved in " + str(out))
         log("No FM-1 was accessed. Check the current firmware and backup before installation.")
         return 0
 

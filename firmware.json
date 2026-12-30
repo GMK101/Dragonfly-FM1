@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "dragonfly",
+  "name": "Dragonfly - by GMK",
+  "author": "GMK",
+  "license": "MPL-2.0",
+  "tagline": "A generative bass synthesizer for the FM-1",
+  "description": "Choose a key and scale, then shape a repeating or evolving sixteen-step bass line with live pattern and tone controls.",
+  "tags": ["synth", "sequencer"],
+  "install": "https://github.com/GMK101/Dragonfly-FM1#installation",
+  "source": "https://github.com/GMK101/Dragonfly-FM1",
+  "screenshot": "lcd/lcd-live.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "screen-reader"]
+  }
+}

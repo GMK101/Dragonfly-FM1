@@ -1,0 +1,15 @@
+{
+  "displayname": "Dragonfly",
+  "author": "GMK",
+  "what": "Generate techno and tech house bass lines in key with a mono synth and a 16-step sequencer. Pair 32 synth presets with 32 patterns, shape density and swing as you play, then edit notes, chance, ratchets and filter cutoff on the piano roll.",
+  "kinds": [
+    "synth"
+  ],
+  "devices": [
+    "m-vave-fm-1"
+  ],
+  "image": "lcd/lcd-live.png",
+  "color": "#70F1C2",
+  "cheat": "https://github.com/GMK101/Dragonfly-FM1/raw/refs/heads/main/docs/Dragonfly-FM1-Manual.pdf",
+  "sounds": "none"
+}
