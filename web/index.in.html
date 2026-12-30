@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dragonfly - by GMK · FM-1 Factory 32</title>
+<style>
+:root{color-scheme:dark;--ink:#131719;--edge:#42494b;--dim:#aeb9ba;--mint:#5be2b3;--blue:#5dc2ee;--amber:#ffad65;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 45% 15%,#384347,#14191b 80%);color:#eaf0ef;font:14px Arial,sans-serif}
+button,input,select{font:inherit;color:inherit;outline-offset:4px}button,select{cursor:pointer}button,select,input[type=number]{border-radius:5px;border:1px solid #51595a;background:#30383a;min-height:35px;padding:0 11px}
+button{font-weight:bold;box-shadow:inset 0 1px 0 #ffffff0c,0 2px 2px #0004;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+button:hover,select:hover{border-color:var(--mint)}button:active{transform:translateY(1px)}
+button:disabled{cursor:default;opacity:.4}svg{vertical-align:middle;flex-shrink:0}select,input[type=number]{background:#151a1c;border-color:#444d50;font:600 14px var(--mono);width:100%;min-width:0;padding:0 6px}
+select option{background:#191f21;color:white}input{accent-color:var(--mint)}
+main{width:min(1130px,96vw);margin:22px 0 28px}article{background:linear-gradient(130deg,#2a3234,#23292b 50%,#262d2f);border:1px solid #565e5e;border-radius:16px;box-shadow:0 5px 0 #151a1b,0 7px 0 #42494b,0 22px 50px #0006,inset 0 1px #ffffff14;padding:22px 26px 18px}
+header,.row,.logo,.controls,footer,.transport,.section-title,.edithead,.guide,.status,.topright,.scope{display:flex;align-items:center;gap:12px}header{justify-content:space-between;margin:0 0 19px}.logo{gap:10px}.logo h1{font-size:clamp(24px,3vw,34px);line-height:1;margin:0;letter-spacing:-1.6px}.logo i{font-weight:400;font-size:.75em;letter-spacing:-.8px;color:var(--mint)}
+.label,small,.section-title,.guide,.status,.meta{font:700 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:1.1px;color:var(--dim)}.logo small{display:block;margin-bottom:3px;color:#c1cbcc;letter-spacing:2px}.logo svg{color:var(--mint)}
+.scope{background:#111718;border-radius:5px;border:1px solid #384042;padding:0 9px;gap:7px}.scope small{font-size:9px;color:var(--mint)}canvas{display:block;max-width:14vw}
+.transport{gap:8px}.play{background:var(--mint);color:#092c22;border-color:#8af4d5;width:100px;min-height:43px;font-size:15px}.play.live{background:var(--amber);border-color:#ffc48e;color:#291a0c}.play svg{width:16px}.transport .icon{height:43px}.icon{padding:0 10px}.tempo{display:grid;align-items:center;grid-template-columns:63px 1fr;padding-left:3px;border-radius:5px;border:1px solid #4a5556;background:#161b1d;height:43px;gap:3px;padding-right:10px}
+.tempo input{background:transparent;border:0;font-size:20px;padding:0 2px;color:var(--mint);text-align:center}.tempo small{font-size:10px}
+.banks,.mix{display:grid;grid-template-columns:1fr 1fr;gap:18px}.library{display:flex;gap:6px;align-items:center;min-width:0}
+.library select{flex:1;min-height:40px;font:600 16px Arial,sans-serif;padding-left:12px}.library button{font-size:12px;height:39px}.library label{font-weight:700;color:var(--mint);min-width:68px}.library:nth-child(2) label{color:var(--blue)}.library label small{color:inherit;font-size:10px}
+.screen{border:1px solid #3b4445;box-shadow:0 -1px 2px #0a1011,inset 0 1px 5px #0007;background:#101617;border-radius:8px;padding:15px 17px 14px;margin:16px 0 15px}
+.options,.gen{display:grid;gap:9px}.options{grid-template-columns:.7fr 1.8fr .64fr .8fr 1.38fr .64fr 1fr auto;align-items:end}.options label,.gen label,.library label{display:block;min-width:0}.options span,.gen span{display:block;margin:0 0 4px 2px} .options select,.options input{min-height:31px;font-size:13px;background:#202729}
+.options input[type=range]{padding:0;width:100%;margin:0}.guide{cursor:pointer;gap:5px;margin-bottom:4px;letter-spacing:0}.guide input{width:16px;height:16px}
+.notes{margin:12px 0 7px;display:grid;grid-template-columns:34px 1fr;align-items:stretch}#pitchlabels{display:grid;grid-template-rows:repeat(13,1fr);font:10px/1 var(--mono);color:#758789;text-align:right;padding-right:8px}#pitchlabels div{align-self:center}.note-lit{color:var(--mint)}
+#matrix,#lanes,#indices{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;touch-action:none;user-select:none}
+#matrix{height:clamp(164px,21vh,234px);position:relative}.column{display:grid;grid-template-rows:repeat(13,1fr);gap:1px;min-width:0;position:relative}.sq{background:#263033;cursor:crosshair;border-radius:1px}
+.column:nth-child(4n+1) .sq{background:#2d3a3c}.column .sq.out,.column:nth-child(4n+1) .sq.out{background:#192123}.column:nth-child(4n+5):after{content:"";width:1px;position:absolute;top:0;bottom:0;left:-2px;background:#65757877;pointer-events:none}
+#matrix .sq.hit{background:var(--blue);border-radius:2px;box-shadow:0 0 8px #6fcdff22}#matrix .sq.hit.acc{background:var(--mint);box-shadow:0 0 8px #5be2b32a}
+#matrix .sq:hover{background:#789696}#matrix .column.now{box-shadow:0 0 0 1px var(--amber);z-index:2}
+#matrix .column.now .sq.hit{background:var(--amber)}#matrix .column.skipped .sq.hit{opacity:.36}.past{opacity:.23;pointer-events:none}
+#indices,#lanes{margin-left:34px}#indices{margin-bottom:5px}#indices div{font:11px var(--mono);text-align:center;color:#7d9091}#indices div:nth-child(4n+1){color:#edf6f5}#indices div.now{color:var(--amber)}
+#lanes button{padding:0;border-radius:3px;min-height:25px;border-color:#253031;background:#222c2e;color:#ccd6d6;font:700 12px var(--mono);min-width:0}
+#lanes button.active{background:#286c5a;border-color:#429f81;color:#dafff0}#lanes button:hover{border-color:var(--mint)}
+.edithead{gap:6px;margin:11px 0 0;padding-left:34px;flex-wrap:wrap}.edithead button{min-height:26px;background:none;box-shadow:none;color:#b3c2c1;font-size:12px;padding:0 9px;border:1px solid transparent}.edithead button[aria-pressed=true]{background:#224139;color:var(--mint);border-color:#38665a}.edithead button:hover{color:white}.spacer{flex:1}
+#counter{color:var(--amber);letter-spacing:.5px}#clear{color:#adbdbe;border:1px solid #344143}
+.gen{grid-template-columns:1.25fr 1fr 1fr .83fr auto;align-items:end;margin:0 0 17px}.gen button{height:36px;background:#b0f1dc;color:#132a23;border-color:#c3f8e8}
+.section-title{color:var(--mint);margin:0 0 9px;gap:10px}.section-title:after{height:1px;content:"";background:#495453;flex:1}.section-title small{font-size:10px;color:#95a1a3}.mix section:last-child .section-title{color:var(--blue)}
+.rack{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:2px}.knob{display:grid;place-items:center;user-select:none;touch-action:none;cursor:ns-resize;min-width:0;outline-offset:0;border-radius:5px}
+.knob svg{width:clamp(65px,7vw,81px);height:auto;overflow:visible;filter:drop-shadow(0 3px 3px #0005)}.knob b{font:600 13px Arial,sans-serif;margin-top:-3px}.knob output{font:14px var(--mono);margin-top:3px;color:var(--mint)}
+.mix section:last-child output{color:var(--blue)}.knob:hover output{color:white}.knob:focus-visible{outline:1px solid var(--mint)}
+footer{margin-top:17px;border-top:1px solid #40494b;padding-top:12px;justify-content:space-between;gap:8px;flex-wrap:wrap}footer button{font-size:12px;min-height:31px}#msg{font-size:12px;color:#c0cbcb;line-height:1.4}footer .row{gap:7px}.master{display:flex;align-items:center;gap:8px}.master input{width:90px}
+.meta{font-size:10px;text-align:center;margin:18px 0 0;color:#9ca9ab}.meta span{margin:0 7px;color:var(--mint)}#manual{margin:12px 0 2px;border-top:1px solid #414a4a;padding:12px 4px 0;font-size:13px;line-height:1.55;color:#c4d1ce}#manual b{color:var(--mint)}
+@media(max-width:900px){.scope{display:none}.library label{min-width:0}.library label small{font-size:10px}.library button{padding:0 8px}.options{grid-template-columns:repeat(4,minmax(0,1fr))}.edithead{padding:0}.banks{gap:10px}.library select{font-size:14px}article{padding:17px}.logo svg{width:32px}.mix{gap:12px}#counter{margin-left:auto}.edithead .spacer{display:none}}
+@media(max-width:700px){main{width:100%;margin:0}article{padding:14px 12px;border-radius:0}.banks,.mix{grid-template-columns:1fr;gap:9px}.library label{min-width:65px}.gen{grid-template-columns:repeat(3,1fr)}.gen button{grid-column:span 2}.screen{padding:10px 7px}.logo svg{display:none}.logo small{font-size:9px;letter-spacing:.7px}.transport{gap:5px}.play{width:64px;font-size:13px;padding:0 5px;gap:3px}.tempo{grid-template-columns:45px;gap:0;padding:0}.tempo small{display:none}.tempo input{font-size:15px}.icon{padding:0 6px}.options{gap:5px;grid-template-columns:.7fr 1.25fr 1fr 1fr}.options label:nth-child(5){grid-column:span 2}.options label:nth-child(7){grid-column:span 2}.options input,.options select{font-size:12px;padding:0 3px}.options .guide{grid-column:span 2}.options .guide input{min-height:15px}#indices,#lanes{margin-left:25px}.notes{grid-template-columns:25px 1fr}#pitchlabels{padding-right:3px;font-size:9px}#matrix,#indices,#lanes{gap:2px}#lanes button{font-size:9px}.edithead{gap:3px}.edithead button{padding:0 5px;font-size:11px}.knob svg{width:69px}.meta{font-size:9px;letter-spacing:.4px;margin-bottom:14px}footer .row{flex-wrap:wrap}.label{font-size:10px}}
+.options .guide{display:flex;align-items:center;min-height:31px;margin:0}.options .guide input{min-height:16px;margin:0}body{grid-template-columns:minmax(0,1fr)}article,main{min-width:0}#tabs{flex-wrap:wrap}
+@media(max-width:700px){.options{grid-template-columns:minmax(0,.82fr) minmax(0,1.55fr) minmax(0,.76fr) minmax(0,1fr)}.options label:nth-child(6),.options label:nth-child(7){grid-column:span 1}.options label:nth-child(7){grid-column:span 2;grid-row:3}.options label:nth-child(6){grid-column:span 2}.gen{grid-template-columns:repeat(3,minmax(0,1fr))}.gen select{font-size:12px}.transport{flex-shrink:0}.guide{justify-content:center}.mix .rack{gap:0}.edithead #tabs{gap:1px}#indices div{font-size:10px}}
+@media(max-width:380px){.logo h1{font-size:20px}header{gap:5px}.transport .icon{width:30px}.screen{padding:9px 4px}}
+.logo .fly{width:62px;height:46px;max-width:none}
+.logo h1{font-weight:800;font-style:italic;letter-spacing:-1.4px}
+.logo h1 i{font:600 12px var(--mono);letter-spacing:.4px;display:block;margin:4px 0 0 2px}
+.screenTray{display:grid;grid-template-columns:repeat(auto-fit,minmax(244px,1fr));gap:18px 4px;background:#171d20;border:1px solid #455153;border-radius:8px;padding:18px 4px;margin:0 0 19px}
+.screenTray[hidden]{display:none}.screenTray figure{margin:0;display:grid;justify-items:center;gap:12px}
+.screenTray canvas{width:240px;height:240px;max-width:100%;border-radius:3px;box-shadow:0 0 0 4px #090e10,0 0 0 5px #424a4b}
+.screenTray figcaption{font:600 13px var(--mono);letter-spacing:.4px;color:#d5dedf}
+#screensToggle[aria-expanded="true"]{color:var(--mint);border-color:currentColor}
+@media(max-width:1040px){.scope{display:none}}
+@media(max-width:740px){header{display:grid;grid-template-columns:1fr auto;gap:12px 5px}.logo{gap:7px}.logo .fly{width:46px;height:36px}#screensToggle{font-size:12px}.transport{grid-column:1/-1;justify-content:space-between}.play{width:40%}.tempo{grid-template-columns:58px auto;gap:5px;padding:0 9px}.tempo small{display:inline}.tempo input{font-size:18px}.logo h1 i{font-size:10px}.transport .icon{width:43px}}
+</style>
+</head>
+<body>
+<main><article>
+<header>
+<div class="logo">
+<canvas class="fly" id="brandFly" width="186" height="138" role="img" aria-label="Dragonfly with four segmented wings"></canvas>
+<h1>Dragonfly <i>- by GMK</i></h1>
+</div>
+<button id="screensToggle" type="button" aria-controls="screens" aria-expanded="false">FM-1 screens</button>
+<div class="scope"><small>OUT</small><canvas id="wave" width="340" height="82" style="width:170px;height:41px"></canvas></div>
+<div class="transport">
+<label class="tempo"><input type="number" id="bpm" aria-label="Tempo in beats per minute" min="90" max="160" value="132"><small>BPM</small></label>
+<button class="icon" id="restart" aria-label="Restart sequence" title="Restart sequence"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M3 3H5V17H3ZM17 3L6 10L17 17Z"/></svg></button>
+<button class="play" id="play"><span>▶</span> Play</button>
+</div>
+</header>
+<div class="screenTray" id="screens" hidden>
+<figure><canvas width="240" height="240" role="img" aria-label="Wingbeat, four steps per wing, clockwise from top left"></canvas><figcaption>Wingbeat</figcaption></figure>
+<figure><canvas width="240" height="240" role="img" aria-label="Piano roll with scale notes and step position"></canvas><figcaption>Piano roll</figcaption></figure>
+<figure><canvas width="240" height="240" role="img" aria-label="Live controls, density and rhythm"></canvas><figcaption>Live controls</figcaption></figure>
+</div>
+<div class="banks">
+<div class="library"><label for="sound"><small>01 Sound</small></label><select id="sound"></select><button id="saveSound">Save</button></div>
+<div class="library"><label for="seq"><small>02 Pattern</small></label><select id="seq"></select><button id="saveSeq">Save</button></div>
+</div>
+<div class="screen">
+<div class="options">
+<label><span class="label">Key</span><select id="root"></select></label>
+<label><span class="label">Scale</span><select id="scale"></select></label>
+<label><span class="label">Oct</span><select id="octave"></select></label>
+<label><span class="label">Rate</span><select id="rate"></select></label>
+<label><span class="label">Direction</span><select id="direction"></select></label>
+<label><span class="label">Steps</span><select id="length"></select></label>
+<label><span class="label">Gate <b id="gateText"></b></span><input id="gate" type="range" min="5" max="100"></label>
+<label class="guide"><input type="checkbox" id="guide"> Kick guide</label>
+</div>
+<div class="notes"><div id="pitchlabels"></div><div id="matrix" aria-label="Pitch grid"></div></div>
+<div id="indices"></div><div id="lanes"></div>
+<div class="edithead"><small>Edit</small><div id="tabs" class="edithead" style="padding:0;margin:0"></div><div class="spacer"></div>
+<button id="clear" title="Remove painted overrides and return to the generated notes">Clear edits</button><small id="counter">Cycle 01</small></div>
+</div>
+<div class="gen">
+<label><span class="label">Style</span><select id="style"></select></label>
+<label><span class="label">Feel</span><select id="feel"></select></label>
+<label><span class="label">Drift</span><select id="drift"></select></label>
+<label><span class="label">Seed</span><input id="seed" type="number" min="1" max="9999"></label>
+<button id="generate"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 5H4C9 5 11 15 16 15H19M15 11L19 15L15 19M1 15H4C9 15 11 5 16 5H19M15 1L19 5L15 9"/></svg> Generate</button>
+</div>
+<div class="mix">
+<section><div class="section-title">Sequence <small>SEQ</small></div><div id="rhythm" class="rack"></div></section>
+<section><div class="section-title">Synth <small>FX</small></div><div id="tone" class="rack"></div></section>
+</div>
+<footer><div id="msg" role="status">Paint notes in the grid. Drag knobs up or down.</div>
+<div class="row"><label class="master"><small>Master</small><input type="range" id="volume" min="0" max="100" value="45"></label>
+<button id="midi" title="Export one cycle with all enabled notes">↓ MIDI</button><button id="help" aria-expanded="false">Guide</button></div></footer>
+<div hidden id="manual">
+<b>Play</b> or press Space. Change the pattern without changing the sound. Generate advances the seed and replaces step edits. Evolve varies the line each cycle. Drift changes how far the melody moves. Turn Evolve down to zero for a repeatable pattern with per-step chance.<br>
+<b>Grid</b> Click or drag to set notes. Dim rows snap to the scale. Switch lanes, then click a step to edit it. Right-click a pitch or lane to clear that override. Density controls the underlying 16-step grid. Edits take priority. Steps shortens the loop.<br>
+<b>Knobs</b> Drag vertically, use the wheel or press arrow keys. Hold Ctrl or Cmd while dragging for finer adjustments. Double-click to reset. The kick is a timing guide for the browser only.<br>
+<b>Save</b> stores a separate patch or pattern in this browser. Export MIDI writes the first cycle, including ratchets, swing and accents, without chance filtering or audio effects. The FM-1 keeps live edits in RAM. On patterns P09-P24, changing Style or Seed releases the composed groove. Reload its slot to recall it.
+</div>
+</article>
+<div class="meta">Dragonfly - by GMK <span>·</span> Factory 32 <span>·</span> 32 sounds &amp; 32 patterns</div>
+</main>
+<script id="core">
+/*SYNTH*/
+</script><script>
+/*BANKS*/
+/*MIDI*/
+/*LCD*/
+/*UI*/
+</script></body></html>
