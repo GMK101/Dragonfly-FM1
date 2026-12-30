@@ -1,0 +1,18 @@
+# External tools and platform code fetched by mac-build.sh
+/.build/
+/src/build/
+/src/web/words/
+/src/firmware.json
+__pycache__/
+.DS_Store
+
+# Local builds, SDK cache and test output
+/.dragonfly-cache/
+/Dragonfly-builds/
+*.fwsc
+*.fwsc.sha256
+*.log
+*.obj
+*.exe
+*.ppm
+.env
